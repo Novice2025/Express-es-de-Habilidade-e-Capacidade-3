@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Missão: Habilidade e Capacidade</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #1a1a1a;
+            background-image:
+                radial-gradient(circle at 10% 20%, rgba(121, 28, 28, 0.3), transparent 30%),
+                radial-gradient(circle at 80% 90%, rgba(100, 20, 20, 0.25), transparent 40%),
+                radial-gradient(circle at 50% 50%, rgba(80, 15, 15, 0.2), transparent 50%);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 2rem;
+            color: #fff;
+        }
+        .container {
+            max-width: 900px;
+            width: 100%;
+            background-color: #2a2a2a;
+            border-radius: 1.5rem;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5);
+            padding: 2.5rem;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+        }
+        .question-card {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            width: 100%;
+            padding: 1.5rem;
+        }
+        .question-text-pt {
+            color: #ffeb3b; /* Amarelo para português */
+        }
+        .question-text-en {
+            color: #92d4ee; /* Azul claro para inglês */
+        }
+        input[type="text"] {
+            background-color: #444;
+            border: 1px solid #666;
+            color: #fff;
+            padding: 0.75rem;
+            border-radius: 0.5rem;
+            width: 100%;
+            font-size: 1rem;
+            transition: border-color 0.2s;
+        }
+        input[type="text"]:focus {
+            outline: none;
+            border-color: #818cf8;
+        }
+        .button {
+            font-weight: bold;
+            padding: 0.75rem 2rem;
+            border-radius: 9999px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            transition: transform 0.2s, background-color 0.2s;
+            cursor: pointer;
+        }
+        .button:hover {
+            transform: scale(1.05);
+        }
+        .button:active {
+            transform: scale(0.95);
+        }
+        .button.correct {
+            background-color: #10b981; /* Verde */
+            cursor: not-allowed;
+        }
+        .button.correct:hover {
+            transform: none;
+        }
+        .button.incorrect {
+            background-color: #ef4444; /* Vermelho */
+        }
+        .explanation-text {
+            color: #a0a0a0;
+            margin-top: 1rem;
+            transition: opacity 0.5s;
+            opacity: 0;
+            max-width: 80%;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h1 class="text-3xl sm:text-4xl font-extrabold text-center mb-6 text-white">Missão: Habilidade e Capacidade</h1>
+        <p class="text-lg mb-8" id="question-counter"></p>
+
+        <div id="quiz-content">
+            <!-- O conteúdo da pergunta será renderizado aqui pelo JavaScript -->
+        </div>
+    </div>
+
+    <script>
+        const questions = [
+            // Novas perguntas baseadas no arquivo "Poder.pdf"
+            { questionPt: "Helen pode falar fluentemente cinco idiomas.", questionEn: "Helen can speak five languages fluently.", answer: "Helen can speak five languages fluently.", explanation: "Usa-se 'can' para expressar uma habilidade geral no presente." },
+            { questionPt: "Helen é capaz de falar fluentemente cinco idiomas.", questionEn: "Helen is able to speak five languages fluently.", answer: "Helen is able to speak five languages fluently.", explanation: "'Be able to' é uma alternativa a 'can' e geralmente é usado em contextos mais formais ou para expressar uma habilidade específica em um momento pontual." },
+            { questionPt: "Você pode me ouvir bem?", questionEn: "Can you hear me well?", answer: "Can you hear me well?", explanation: "O uso mais comum e direto para essa pergunta." },
+            { questionPt: "Você é capaz de me ouvir bem?", questionEn: "Are you able to hear me well?", answer: "Are you able to hear me well?", explanation: "Essa forma é mais formal e menos comum, mas gramaticalmente correta." },
+            { questionPt: "Você será capaz de obter bilhetes para o concerto, se você chegar na bilheteria mais cedo.", questionEn: "You will be able to get tickets for the concert, if you arrive at the box office earlier.", answer: "You will be able to get tickets for the concert, if you arrive at the box office earlier.", explanation: "Usamos 'will be able to' para expressar uma habilidade ou capacidade futura." },
+            { questionPt: "Você será capaz de vir conosco?", questionEn: "Will you be able to come with us?", answer: "Will you be able to come with us?", explanation: "A forma futura de 'can', usada para perguntar sobre a capacidade de fazer algo no futuro." },
+            { questionPt: "As crianças não têm sido capazes de estudar muito hoje.", questionEn: "The children have not been able to study much today.", answer: "The children have not been able to study much today.", explanation: "Usamos 'have been able to' (present perfect) para expressar uma habilidade em um período que começou no passado e continua até o presente." },
+            { questionPt: "A Sra. Peterson tem sido capaz de contatar o Sr. Hope nesta manhã.", questionEn: "Ms. Peterson has been able to contact Mr. Hope this morning.", answer: "Ms. Peterson has been able to contact Mr. Hope this morning.", explanation: "Essa frase usa 'has been able to' para falar de uma habilidade em um período recente, que ocorreu durante a manhã de hoje." },
+            { questionPt: "A polícia foi finalmente capaz de resolver o mistério.", questionEn: "The police were finally able to solve the mystery.", answer: "The police were finally able to solve the mystery.", explanation: "Usamos 'were able to' para expressar uma habilidade no passado que teve sucesso, com um resultado específico." },
+            { questionPt: "Jim não podia conhecer Richard ontem.", questionEn: "Jim could not meet Richard yesterday.", answer: "Jim could not meet Richard yesterday.", explanation: "Em frases negativas no passado, 'could not' e 'was/were not able to' são frequentemente usados de forma intercambiável." },
+            { questionPt: "Mamãe tinha sido capaz de limpar a casa antes de chegarmos em casa.", questionEn: "Mom had been able to clean the house before we got home.", answer: "Mom had been able to clean the house before we got home.", explanation: "'Had been able to' é a forma de passado perfeito, usada para uma ação que foi concluída com sucesso antes de outra ação no passado." },
+            { questionPt: "Depois que eu tinha podido abrir a caixa, eu descobri que ele estava vazio.", questionEn: "After I had been able to open the box, I discovered it was empty.", answer: "After I had been able to open the box, I discovered it was empty.", explanation: "Usamos 'had been able to' para indicar que a ação de abrir a caixa foi possível e completa antes da descoberta." },
+            { questionPt: "Se Betsy dançou todos os dias, ela seria capaz de se tornar uma dançarina profissional.", questionEn: "If Betsy danced every day, she would be able to become a professional dancer.", answer: "If Betsy danced every day, she would be able to become a professional dancer.", explanation: "Essa frase usa 'would be able to' para falar sobre uma habilidade hipotética no futuro, baseada em uma condição." },
+            { questionPt: "Pedro seria capaz de falar italiano se eu vivesse em Roma por um ano.", questionEn: "If I lived in Rome for a year, I would be able to speak Italian.", answer: "If I lived in Rome for a year, I would be able to speak Italian.", explanation: "Esta é uma frase condicional, usando 'would be able to' para expressar uma capacidade hipotética no futuro. A frase original em português possui uma pequena confusão de pronomes que foi corrigida na tradução para o inglês para fazer sentido." },
+            { questionPt: "Este jogador de futebol poderia marcar nove gols na temporada passada.", questionEn: "This soccer player could score nine goals last season.", answer: "This soccer player could score nine goals last season.", explanation: "'Could' é usado para falar sobre a habilidade geral de uma pessoa em fazer algo no passado." },
+            { questionPt: "Nossa equipe poderia vencer a sua na Copa do Mundo.", questionEn: "Our team could beat yours in the World Cup.", answer: "Our team could beat yours in the World Cup.", explanation: "'Could' aqui expressa uma possibilidade no passado, ou uma habilidade geral da equipe." },
+            { questionPt: "Éramos todos capaz de passar o teste na semana passada.", questionEn: "We were all able to pass the test last week.", answer: "We were all able to pass the test last week.", explanation: "'Were able to' é a escolha ideal quando se refere a uma habilidade específica que foi realizada com sucesso em uma ocasião do passado." },
+            { questionPt: "Na conferência, o orador poderia responder todas as perguntas.", questionEn: "At the conference, the speaker could answer all the questions.", answer: "At the conference, the speaker could answer all the questions.", explanation: "'Could' é usado aqui para indicar a capacidade geral do orador de responder às perguntas." },
+            { questionPt: "Quando Grace tinha cinco anos, ela podia andar sobre as mãos.", questionEn: "When Grace was five, she could walk on her hands.", answer: "When Grace was five, she could walk on her hands.", explanation: "'Could' é usado para falar sobre uma habilidade que alguém tinha em uma época no passado." },
+            { questionPt: "Quando David foi uma criança, ele podia correr muito rápido.", questionEn: "When David was a child, he could run very fast.", answer: "When David was a child, he could run very fast.", explanation: "Aqui, 'could' se refere a uma habilidade geral de David em sua infância." },
+            { questionPt: "Os escaladores não podia/não foram capazes de chegar ao cume ontem.", questionEn: "The climbers were not able to reach the summit yesterday.", answer: "The climbers were not able to reach the summit yesterday.", explanation: "Para eventos específicos no passado, como 'chegar ao cume ontem', 'were not able to' é a forma preferida para expressar falta de habilidade." },
+            { questionPt: "Tom não podia / não foi capaz de ganhar o concurso no ano passado.", questionEn: "Tom was not able to win the contest last year.", answer: "Tom was not able to win the contest last year.", explanation: "Para um evento único e específico no passado, como 'ganhar o concurso', 'was not able to' é a expressão mais adequada." }
+        ];
+
+        let currentQuestionIndex = 0;
+        let score = 0;
+        let hintTimeout;
+
+        const quizContent = document.getElementById('quiz-content');
+        const questionCounter = document.getElementById('question-counter');
+
+        function renderQuestion() {
+            if (currentQuestionIndex >= questions.length) {
+                renderFinalScreen();
+                return;
+            }
+
+            const q = questions[currentQuestionIndex];
+            quizContent.innerHTML = `
+                <div class="question-card">
+                    <div class="w-full text-center mb-6">
+                        <p class="text-lg sm:text-xl font-medium question-text-pt">${q.questionPt}</p>
+                        <p class="text-lg sm:text-xl font-medium question-text-en mt-2">${q.questionEn}</p>
+                    </div>
+                    <div class="w-full mb-6">
+                        <input type="text" id="answer-input" placeholder="Digite sua resposta aqui...">
+                    </div>
+                    <div class="flex space-x-4">
+                        <button id="check-button" class="button bg-indigo-600 hover:bg-indigo-500 text-white">
+                            Verificar Resposta
+                        </button>
+                        <button id="hint-button" class="button bg-gray-600 hover:bg-gray-500 text-white">
+                            Dica
+                        </button>
+                    </div>
+                    <p id="feedback-text" class="text-lg mt-4" style="min-height: 2rem;"></p>
+                    <p id="explanation-text" class="explanation-text text-sm sm:text-base"></p>
+                    <button id="next-question-button" class="button bg-indigo-600 hover:bg-indigo-500 text-white mt-6 hidden">
+                        Próxima Questão
+                    </button>
+                </div>
+            `;
+            updateCounter();
+            attachEventListeners();
+        }
+
+        function renderFinalScreen() {
+            quizContent.innerHTML = `
+                <div class="text-center">
+                    <h2 class="text-3xl font-bold mb-4">Missão Concluída!</h2>
+                    <p class="text-xl">Sua pontuação final é ${score} de ${questions.length}.</p>
+                    <button onclick="restartQuiz()" class="button bg-indigo-600 hover:bg-indigo-500 text-white mt-6">
+                        Recomeçar
+                    </button>
+                </div>
+            `;
+            questionCounter.textContent = "";
+        }
+
+        function restartQuiz() {
+            currentQuestionIndex = 0;
+            score = 0;
+            renderQuestion();
+        }
+
+        function updateCounter() {
+            questionCounter.textContent = `Questão ${currentQuestionIndex + 1} de ${questions.length}`;
+        }
+
+        function attachEventListeners() {
+            const inputEl = document.getElementById('answer-input');
+            const checkButton = document.getElementById('check-button');
+            const hintButton = document.getElementById('hint-button');
+            const nextButton = document.getElementById('next-question-button');
+            const feedbackText = document.getElementById('feedback-text');
+            const explanationText = document.getElementById('explanation-text');
+            let incorrectAttempts = 0;
+
+            if (hintTimeout) {
+                clearTimeout(hintTimeout);
+            }
+
+            checkButton.addEventListener('click', () => {
+                const userAnswer = inputEl.value.trim().toLowerCase();
+                const correctAnswer = questions[currentQuestionIndex].answer.toLowerCase();
+
+                if (userAnswer === correctAnswer) {
+                    feedbackText.textContent = "Correto! ✅";
+                    feedbackText.style.color = '#10b981';
+                    explanationText.textContent = questions[currentQuestionIndex].explanation;
+                    explanationText.style.opacity = 1;
+                    score++;
+                    checkButton.style.display = 'none';
+                    hintButton.style.display = 'none';
+                    nextButton.classList.remove('hidden');
+                } else {
+                    feedbackText.textContent = "Incorreto. Tente novamente ou use a dica!";
+                    feedbackText.style.color = '#ef4444';
+                    inputEl.value = '';
+                    incorrectAttempts++;
+                    if (incorrectAttempts >= 1) {
+                         hintButton.disabled = false;
+                    }
+                }
+            });
+
+            hintButton.addEventListener('click', () => {
+                const correctAnswer = questions[currentQuestionIndex].answer;
+                let hintText = '';
+                let i = 0;
+
+                if (hintTimeout) {
+                    clearTimeout(hintTimeout);
+                }
+
+                hintButton.disabled = true;
+                checkButton.disabled = false;
+                inputEl.disabled = false;
+
+                feedbackText.textContent = `Dica: `;
+                feedbackText.style.color = '#fff';
+                explanationText.style.opacity = 0;
+
+                function revealNextLetter() {
+                    if (i < correctAnswer.length) {
+                        hintText += correctAnswer[i];
+                        feedbackText.textContent = `Dica: ${hintText}`;
+                        i++;
+                        hintTimeout = setTimeout(revealNextLetter, 150);
+                    }
+                }
+                
+                revealNextLetter();
+            });
+
+            nextButton.addEventListener('click', () => {
+                currentQuestionIndex++;
+                renderQuestion();
+            });
+        }
+        
+        window.onload = renderQuestion;
+    </script>
+</body>
+</html>
